@@ -4,6 +4,7 @@ import { ParticipantPanel } from './components/ParticipantPanel';
 import { SlideRenderer } from './components/SlideRenderer';
 import { LessonEditor } from './components/LessonEditor';
 import { sampleDeck, sampleNotes, sampleSession } from './lib/sampleData';
+import { moonPhasesDeck } from './lib/lessonTemplates';
 import { downloadJson, loadLibrary, saveLibrary, createDeck, copyDeck, newWorkspace, importDeck, safeImageSource } from './lib/storage';
 import type { Workspace } from './lib/storage';
 import type { Deck, IdentityMode, Slide, SlideType } from './types';
@@ -40,11 +41,11 @@ export default function App() {
     window.addEventListener('keydown',onKey);return ()=>window.removeEventListener('keydown',onKey);
   },[mode]);
   const selectSlide=(i:number)=>update(w=>({...w,session:{...w.session,currentSlideIndex:i}}));
-  const changeDeck=(p:Partial<Deck>)=>update(w=>({...w,deck:{...w.deck,...p,updatedAt:new Date().toISOString(),version:'0.3.0'}}));
-  const changeSlide=(p:Partial<Slide>)=>update(w=>({...w,deck:{...w.deck,version:'0.3.0',updatedAt:new Date().toISOString(),slides:w.deck.slides.map(s=>s.id===slide.id?{...s,...p}:s)}}));
+  const changeDeck=(p:Partial<Deck>)=>update(w=>({...w,deck:{...w.deck,...p,updatedAt:new Date().toISOString(),version:'0.3.1'}}));
+  const changeSlide=(p:Partial<Slide>)=>update(w=>({...w,deck:{...w.deck,version:'0.3.1',updatedAt:new Date().toISOString(),slides:w.deck.slides.map(s=>s.id===slide.id?{...s,...p}:s)}}));
   const editSlides=(fn:(slides:Slide[],i:number)=>{slides:Slide[];index:number;removed?:string})=>update(w=>{
     const r=fn([...w.deck.slides],w.session.currentSlideIndex);
-    return {...w,deck:{...w.deck,slides:r.slides,updatedAt:new Date().toISOString(),version:'0.3.0'},session:{...w.session,currentSlideIndex:r.index},notes:r.removed?w.notes.filter(n=>n.slideId!==r.removed):w.notes};
+    return {...w,deck:{...w.deck,slides:r.slides,updatedAt:new Date().toISOString(),version:'0.3.1'},session:{...w.session,currentSlideIndex:r.index},notes:r.removed?w.notes.filter(n=>n.slideId!==r.removed):w.notes};
   });
   const addSlide=(type:SlideType,url?:string,title?:string)=>editSlides((slides,i)=>{
     if(slides.length>=200)return {slides,index:i};
@@ -75,12 +76,12 @@ export default function App() {
   </main>;
   return <main className="app-shell">
     <header className="topbar">
-      <div><span className="brand-mark">P3K</span><div><h1>Present3K</h1><p>Interactive lessons · v0.3.0</p></div></div>
+      <div><span className="brand-mark">P3K</span><div><h1>Present3K</h1><p>Interactive lessons · v0.3.1</p></div></div>
       <div className="top-actions"><button onClick={saved}>Save</button><button onClick={()=>downloadJson(exportName+'.present3k.json',{format:'present3k-deck',version:3,deck:{...deck,title:deck.title.trim()||'Untitled lesson'}})}>Export deck</button><button onClick={()=>downloadJson(exportName+'-responses.json',{deck,session,notes})}>Export responses</button><button className="primary" onClick={()=>{setBlackout(false);setMode('presenter');}}>▶ Present</button></div>
     </header>
     <section className="session-strip">
       <div className="deck-picker"><label htmlFor="deck">My lessons</label><select id="deck" value={library.activeId} onChange={e=>{setLibrary(l=>({...l,activeId:e.target.value}));setMessage('');}}>{library.workspaces.map(w=><option key={w.deck.id} value={w.deck.id}>{w.deck.title||'Untitled lesson'}</option>)}</select></div>
-      <div className="deck-actions"><button onClick={()=>addDeck(createDeck())}>+ New lesson</button><button onClick={()=>addDeck(copyDeck(deck))}>Duplicate lesson</button><button onClick={()=>fileInput.current?.click()}>Import JSON</button><button className="danger" disabled={library.workspaces.length<=1} onClick={removeDeck}>Delete lesson</button><input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={readImport}/></div>
+      <div className="deck-actions"><button onClick={()=>addDeck(createDeck())}>+ New lesson</button><button onClick={()=>addDeck(copyDeck(moonPhasesDeck,moonPhasesDeck.title))}>+ Year 7 demo</button><button onClick={()=>addDeck(copyDeck(deck))}>Duplicate lesson</button><button onClick={()=>fileInput.current?.click()}>Import JSON</button><button className="danger" disabled={library.workspaces.length<=1} onClick={removeDeck}>Delete lesson</button><input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={readImport}/></div>
       <span className="local-badge">Local preview only</span>
     </section>
     {message&&<div role="status" className="message">{message}<button aria-label="Dismiss notification" onClick={()=>setMessage('')}>×</button></div>}

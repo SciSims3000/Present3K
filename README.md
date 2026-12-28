@@ -2,6 +2,22 @@
 
 Interactive lesson and presentation platform.
 
+## v0.3.1 — Year 7 demonstration lesson
+
+Choose **+ Year 7 demo** to add an independent, editable copy of **Year 7.1 — What causes Moon phases?** to My lessons. Existing lessons and responses are retained. Each click creates a separate copy; export the lesson to share it.
+
+Suggested 40–50 minute sequence:
+
+- 5 min: provocation and learning goals.
+- 8 min: compare NASA Moon images, make an independent prediction and discuss.
+- 12–15 min: investigate in Moon Phase Lab; identify full, new and quarter phases.
+- 10 min: reveal the explanation in steps and apply it to sketches; contrast phases with eclipses.
+- 5–10 min: retrieve without notes and complete the exit ticket.
+
+Use Participant preview to rehearse responses on the teacher device. In a real class, collect student answers verbally or on paper for now; live student connections are not yet implemented. Images and the simulation require internet access. NASA imagery is shown as supplied, so its orientation may differ from an Australian observer's view.
+
+Resources: [NASA Moon Phases](https://science.nasa.gov/moon/moon-phases/) and [SciSims Moon Phase Lab](https://scisims3000.github.io/SciSims/EarthSims/MoonPhaseLab/).
+
 ## v0.3.0 — teaching tools and lesson editor
 
 - Slow reveal slides (up to 20 text steps, optional progressively revealed image).

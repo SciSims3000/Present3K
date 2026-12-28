@@ -59,3 +59,23 @@ test('reveal steps and timer limits are bounded',()=>{
  assert.deepEqual(s.revealSteps('  First  \r\n\nSecond  '),['First','Second']);assert.equal(s.revealSteps(Array(30).fill('x').join('\n')).length,20);
  assert.equal(s.durationSeconds(-10),5);assert.equal(s.durationSeconds(9999),3600);assert.equal(s.durationSeconds(NaN),60);assert.equal(s.formatTimer(61.1),'1:02');assert.equal(s.formatTimer(0),'0:00');
 });
+
+test('Year 7 demo contains editable teaching sequence and independent copies',async()=>{
+ const {moonPhasesDeck}=await load('../src/lib/lessonTemplates.ts');
+ const d=s.validateDeck(moonPhasesDeck);
+ assert.equal(d.slides.length,13);
+ assert.equal(new Set(d.slides.map(x=>x.id)).size,d.slides.length);
+ for(const type of ['title','image','timer','discussion','webpage','reveal','summary']) assert.ok(d.slides.some(x=>x.type===type));
+ const images=d.slides.filter(x=>x.type==='image');
+ assert.equal(images.length,2);
+ for(const image of images){assert.ok(image.imageUrl.startsWith('https://science.nasa.gov/'));assert.ok(image.imageAlt);}
+ assert.equal(d.slides.find(x=>x.type==='webpage').url,'https://scisims3000.github.io/SciSims/EarthSims/MoonPhaseLab/');
+ const a=s.copyDeck(moonPhasesDeck,moonPhasesDeck.title);const b=s.copyDeck(moonPhasesDeck,moonPhasesDeck.title);
+ assert.notEqual(a.id,b.id);assert.notEqual(a.slides[0].id,b.slides[0].id);
+ a.slides[0].title='Edited';assert.notEqual(moonPhasesDeck.slides[0].title,'Edited');
+ assert.deepEqual(s.newWorkspace(a).notes,[]);
+ const original=s.newWorkspace(s.createDeck('Existing lesson'));const w=s.newWorkspace(a);
+ memory.clear();s.saveLibrary({workspaces:[original,w],activeId:w.deck.id});
+ const restored=s.loadLibrary(original);assert.equal(restored.workspaces.length,2);assert.equal(restored.workspaces[0].deck.title,'Existing lesson');assert.equal(restored.activeId,w.deck.id);
+ assert.equal(s.importDeck({deck:a}).slides.length,13);
+});

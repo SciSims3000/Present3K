@@ -30,7 +30,7 @@ export function validateDeck(input: unknown): Deck {
     ids.add(id);
     return { id, type:s.type as SlideType, title:string(s.title,180), body:string(s.body,5000), prompt:string(s.prompt,1500), url:safeWebUrl(string(s.url,4000)), identityMode:s.identityMode === 'named' || s.identityMode === 'optional' ? s.identityMode : 'anonymous', submissionsOpen:s.submissionsOpen !== false, imageUrl:safeImageSource(string(s.imageUrl,720000)), imageAlt:string(s.imageAlt,300), revealSteps:string(s.revealSteps,10000), durationSeconds:durationSeconds(s.durationSeconds), layout:s.layout==='centred'||s.layout==='split'?s.layout:'standard',theme:s.theme==='dark'||s.theme==='science'?s.theme:'light' };
   });
-  return { id:string(input.id,128) || crypto.randomUUID(), title:string(input.title,180).trim(), description:string(input.description,2000), version:'0.3.0', updatedAt:string(input.updatedAt,80) || new Date().toISOString(), slides };
+  return { id:string(input.id,128) || crypto.randomUUID(), title:string(input.title,180).trim(), description:string(input.description,2000), version:'0.3.1', updatedAt:string(input.updatedAt,80) || new Date().toISOString(), slides };
 }
 export function newWorkspace(deck: Deck): Workspace {
   return { deck, session:{ id:crypto.randomUUID(), deckId:deck.id, roomCode:'LOCAL', facilitatorKey:'', currentSlideIndex:0,status:'draft',participantCount:0 }, notes:[] };
@@ -69,10 +69,10 @@ export function loadLibrary(fallback: Workspace): Library {
 }
 export function saveLibrary(library: Library): void { localStorage.setItem(KEY,JSON.stringify(library)); }
 export function createDeck(title='Untitled lesson'): Deck {
-  return {id:crypto.randomUUID(),title,description:'',version:'0.3.0',updatedAt:new Date().toISOString(),slides:[{id:crypto.randomUUID(),type:'title',title,body:''}]};
+  return {id:crypto.randomUUID(),title,description:'',version:'0.3.1',updatedAt:new Date().toISOString(),slides:[{id:crypto.randomUUID(),type:'title',title,body:''}]};
 }
 export function copyDeck(deck: Deck, title=deck.title+' (copy)'): Deck {
-  return {...deck,id:crypto.randomUUID(),title,updatedAt:new Date().toISOString(),version:'0.3.0',slides:deck.slides.map(s=>({...s,id:crypto.randomUUID()}))};
+  return {...deck,id:crypto.randomUUID(),title,updatedAt:new Date().toISOString(),version:'0.3.1',slides:deck.slides.map(s=>({...s,id:crypto.randomUUID()}))};
 }
 export function importDeck(input: unknown): Deck {
   const deck=validateDeck(object(input) && 'deck' in input ? input.deck : input);
