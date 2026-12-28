@@ -2,7 +2,13 @@
 
 Interactive lesson and presentation platform.
 
-## v0.4.0 — live classroom pilot (not yet connected)
+## v0.4.1 — classroom joining and synthetic rehearsal
+
+- QR code generated locally in the teacher browser; no third-party QR service or student data transfer. The normal room code and join link remain available.
+- Approved facilitators can select **Run 30-student rehearsal** before opening a lesson room. This creates a separate two-slide synthetic room, joins 30 random participant identities in batches of five, checks slide synchronisation, submits fictional responses, verifies hidden/anonymous defaults, moderation, paused submissions and closure. An exportable report records pass/fail and room closure. No real students are involved. The rehearsal retains fictional responses in the closed test room; it does not delete data.
+- This is an API rehearsal, not a physical 30-device or school network test. A teacher must be signed in to run it.
+
+## v0.4.0 — live classroom pilot (connected)
 
 The lesson editor now includes **Live classroom** and **Join room**. The dedicated Sydney Supabase pilot project is configured; only explicitly approved test facilitators can open rooms. No real student data should be collected yet. The pilot uses teacher email/password authentication, a facilitator allowlist, room codes, three-second polling, a read-only current-slide projection for students, and initially hidden responses with teacher moderation. Teachers may export all session responses. Rooms expire after six hours; 80 participants and 500 responses per room, with a maximum of three responses per participant per slide. Reloading a student tab requires rejoining (and can consume another participant slot); teacher sign-in is memory-only, and an existing room can be resumed with its code. Teacher timer and reveal controls remain on the teacher screen only.
 
@@ -25,7 +31,7 @@ Suggested 40–50 minute sequence:
 - 10 min: reveal the explanation in steps and apply it to sketches; contrast phases with eclipses.
 - 5–10 min: retrieve without notes and complete the exit ticket.
 
-Use Participant preview to rehearse responses on the teacher device. In a real class, collect student answers verbally or on paper for now; live student connections are not yet implemented. Images and the simulation require internet access. NASA imagery is shown as supplied, so its orientation may differ from an Australian observer's view.
+Use Participant preview to rehearse responses on the teacher device. In a real class, collect student answers verbally or on paper until the live pilot is approved for real student use. Images and the simulation require internet access. NASA imagery is shown as supplied, so its orientation may differ from an Australian observer's view.
 
 Resources: [NASA Moon Phases](https://science.nasa.gov/moon/moon-phases/) and [SciSims Moon Phase Lab](https://scisims3000.github.io/SciSims/EarthSims/MoonPhaseLab/).
 
@@ -49,7 +55,7 @@ Resources: [NASA Moon Phases](https://science.nasa.gov/moon/moon-phases/) and [S
 - Local participant preview with anonymous, optional-name and required-name modes; pause submissions.
 - Automatic browser storage, explicit save, deck JSON export/import, and separate session-response JSON export. Legacy v0.1 local workspaces migrate without deleting legacy keys.
 - Import accepts Present3K deck JSON and earlier session exports, creates new IDs, and excludes responses.
-- No account, cloud sync, real participant connections, native PowerPoint/Google Slides import or backend integration yet. Export decks as backups and do not collect real student information in this prototype.
+- No cloud lesson sync or native PowerPoint/Google Slides import yet. Export decks as backups and do not collect real student information in this prototype.
 
 ## Development
 
@@ -60,7 +66,7 @@ npm run build
 npm run dev
 ```
 
-React + TypeScript + Vite. The Supabase schema is an unconnected foundation for future live sessions. Decks and sessions are distinct. Before real classroom use, implement authenticated facilitator access and restricted participant RPCs.
+React + TypeScript + Vite. The dedicated Supabase pilot uses authenticated facilitator access and restricted participant RPCs. Decks and sessions are distinct. Before real classroom use, complete the pilot and school approval checks above.
 
 ## Deployment
 

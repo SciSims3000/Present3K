@@ -91,3 +91,42 @@ test('live config permits only Supabase projects and public credentials',async()
  assert.equal(live.normaliseRoomCode('a1b2 c3d4e5'),'A1B2C3D4E5');
  assert.equal(live.validRoomCode('A1B2C3D4E5'),true);assert.equal(live.validRoomCode('invalid'),false);
 });
+
+test('QR code is generated locally for the join URL',async()=>{
+ const {default:QRCode}=await import('qrcode');
+ const link='https://scisims3000.github.io/Present3K/?join=ABCDEF1234';
+ const qr=QRCode.create(link,{errorCorrectionLevel:'M'});
+ assert.ok(qr.modules.size>21);
+ assert.ok(qr.modules.data.some(Boolean));
+ const png=await QRCode.toDataURL(link,{width:320,margin:4,errorCorrectionLevel:'M'});
+ assert.match(png,/^data:image\/png;base64,/);
+});
+
+function syntheticClient({failJoin=false}={}){
+ let room,deck;const participants=new Set();const notes=[];let inflight=0,maxInflight=0;let ended=false;
+ const state=(teacher=true)=>{const s={...room,slide:deck.slides[room.index],count:participants.size};if(teacher)s.notes=notes.map(n=>({...n}));return s;};
+ const client={
+  createRoom:async d=>{deck=d;room={roomCode:'ABCDEF1234',index:0,total:2,status:'live',submissionsOpen:true};return state();},
+  join:async (code,participant)=>{assert.equal(code,room.roomCode);inflight++;maxInflight=Math.max(maxInflight,inflight);await Promise.resolve();inflight--;if(failJoin)throw Error('Simulated join failure');participants.add(participant);return state(false);},
+  teacherState:async()=>state(),
+  studentState:async(code,participant)=>{assert.ok(participants.has(participant));return state(false);},
+  control:async(code,index,open,end)=>{room={...room,index,submissionsOpen:open,status:end?'ended':'live'};ended=end;return state();},
+  respond:async(code,participant,slideId,content,name)=>{if(!room.submissionsOpen)throw Error('Submissions unavailable.');assert.ok(participants.has(participant));assert.equal(slideId,deck.slides[room.index].id);assert.equal(name,null);notes.push({id:crypto.randomUUID(),slideId,content,displayName:null,isAnonymous:true,hidden:true,pinned:false});return true;},
+  moderate:async(code,id,hidden,pinned)=>{const n=notes.find(n=>n.id===id);n.hidden=hidden;n.pinned=pinned;return state();}
+ };
+ return {client,stats:()=>({maxInflight,ended,participants:participants.size,notes:notes.length})};
+}
+test('synthetic rehearsal verifies 30 participants, moderation, pause and closure',async()=>{
+ const {runClassroomRehearsal}=await load('../src/lib/rehearsal.ts');
+ const {client,stats}=syntheticClient();const updates=[];
+ const r=await runClassroomRehearsal(client,'fictional-token',s=>updates.push(s));
+ assert.equal(r.error,'');assert.equal(r.closed,true);assert.equal(r.checks.length,7);
+ assert.deepEqual(stats(),{maxInflight:5,ended:true,participants:30,notes:30});
+ assert.ok(updates.some(s=>s.includes('30/30 participants received session closure')));
+});
+test('synthetic rehearsal closes isolated room even after a join failure',async()=>{
+ const {runClassroomRehearsal}=await load('../src/lib/rehearsal.ts');
+ const {client,stats}=syntheticClient({failJoin:true});
+ const r=await runClassroomRehearsal(client,'fictional-token',()=>{});
+ assert.match(r.error,/Simulated join failure/);assert.equal(r.closed,true);assert.equal(stats().ended,true);
+});

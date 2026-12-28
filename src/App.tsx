@@ -78,7 +78,7 @@ export default function App() {
   </main>;
   return <main className="app-shell">
     <header className="topbar">
-      <div><span className="brand-mark">P3K</span><div><h1>Present3K</h1><p>Interactive lessons · v0.4.0</p></div></div>
+      <div><span className="brand-mark">P3K</span><div><h1>Present3K</h1><p>Interactive lessons · v0.4.1</p></div></div>
       <div className="top-actions"><button onClick={saved}>Save</button><button onClick={()=>downloadJson(exportName+'.present3k.json',{format:'present3k-deck',version:3,deck:{...deck,title:deck.title.trim()||'Untitled lesson'}})}>Export deck</button><button onClick={()=>downloadJson(exportName+'-responses.json',{deck,session,notes})}>Export responses</button><button onClick={()=>setMode('live')}>Live classroom</button><button onClick={()=>{window.location.href=window.location.pathname+'?join=';}}>Join room</button><button className="primary" onClick={()=>{setBlackout(false);setMode('presenter');}}>▶ Present</button></div>
     </header>
     <section className="session-strip">

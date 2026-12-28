@@ -213,3 +213,5 @@ button.danger { color:#fca5a5; }
 .live-error{color:#fecaca}.live-body{white-space:pre-line}
 .live-student img{max-width:100%;max-height:400px;object-fit:contain}
 @media(max-width:800px){.live-shell{padding:12px}.live-teacher-grid{grid-template-columns:1fr}.live-card{padding:16px}.live-teacher-grid .slide-frame{min-height:340px}}
+
+.room-qr{display:flex;flex-direction:column;gap:5px;align-items:center;flex-shrink:0}.room-qr img{width:180px;height:180px;max-width:100%;object-fit:contain;background:#fff;border-radius:8px}.room-qr span{font-size:.8rem;color:#cbd5e1}.live-room>.live-actions{flex:1;justify-content:flex-end}.rehearsal-result{border:1px solid #475569;border-radius:12px;padding:14px}.rehearsal-result h3{margin:0 0 8px}.rehearsal-result li{margin:5px 0}@media(max-width:800px){.live-room>.live-actions{justify-content:flex-start;flex-basis:100%}.room-qr{margin:auto}}
