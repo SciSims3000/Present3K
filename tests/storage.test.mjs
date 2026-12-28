@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import ts from 'typescript';
+const load = async path => {
+  const source=await readFile(new URL(path,import.meta.url),'utf8');
+  const js=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+  return import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+};
+const s=await load('../src/lib/storage.ts');
+const e=await load('../src/lib/embed.ts');
+const memory=new Map();
+Object.defineProperty(globalThis,'localStorage',{value:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)},configurable:true});
+test('new lesson contains one title slide; copy gets independent IDs',()=>{
+ const original=s.createDeck('Forces');const copy=s.copyDeck(original);
+ assert.equal(original.slides.length,1);assert.equal(copy.title,'Forces (copy)');
+ assert.notEqual(copy.id,original.id);assert.notEqual(copy.slides[0].id,original.slides[0].id);
+});
+test('supports old session exports and deck exports as independent copies',()=>{
+ const deck=s.createDeck('Science');
+ for(const input of [deck,{deck,session:{},notes:[]},{format:'present3k-deck',deck}]){
+  const imported=s.importDeck(input);assert.equal(imported.title,'Science');assert.notEqual(imported.id,deck.id);assert.notEqual(imported.slides[0].id,deck.slides[0].id);
+ }
+});
+test('rejects malformed, empty, excessive or unsupported deck imports',()=>{
+ const deck=s.createDeck();
+ for(const bad of [null,{}, {...deck,slides:[]},{...deck,title:' '},{...deck,slides:Array(201).fill(deck.slides[0])},{...deck,slides:[{title:'X',type:'invalid'}]}]) assert.throws(()=>s.importDeck(bad));
+});
+test('normalises duplicate slide IDs, identity and dangerous URLs',()=>{
+ const deck=s.createDeck();const slide={...deck.slides[0],type:'webpage',url:'javascript:alert(1)',identityMode:'bad'};
+ const d=s.validateDeck({...deck,slides:[slide,slide]});assert.notEqual(d.slides[0].id,d.slides[1].id);assert.equal(d.slides[0].url,undefined);assert.equal(d.slides[0].identityMode,'anonymous');
+ assert.equal(s.safeWebUrl('https://example.com/'),'https://example.com/');
+ for(const url of ['javascript:alert(1)','http://example.com','data:text/html,x','https://user:pass@example.com']) assert.equal(s.safeWebUrl(url),undefined);
+});
+test('recovers legacy data including notes and clamps invalid slide index',()=>{
+ memory.clear();const deck=s.createDeck('Legacy');const w=s.newWorkspace(deck);w.session.currentSlideIndex=999;
+ const note={id:'note',slideId:deck.slides[0].id,sessionId:w.session.id,content:'Preserved'};
+ memory.set('present3000.deck',JSON.stringify(deck));memory.set('present3000.session',JSON.stringify(w.session));memory.set('present3000.notes',JSON.stringify([note]));
+ const l=s.loadLibrary(s.newWorkspace(s.createDeck('Fallback')));assert.equal(l.activeId,deck.id);assert.equal(l.workspaces[0].session.currentSlideIndex,0);assert.equal(l.workspaces[0].notes.length,1);
+});
+test('multiple saved workspaces retain deck isolation and active selection',()=>{
+ memory.clear();const a=s.newWorkspace(s.createDeck('A'));const b=s.newWorkspace(s.createDeck('B'));const l={workspaces:[a,b],activeId:b.deck.id};s.saveLibrary(l);const restored=s.loadLibrary(a);
+ assert.equal(restored.workspaces.length,2);assert.equal(restored.activeId,b.deck.id);assert.equal(restored.workspaces[0].deck.title,'A');
+});
+test('YouTube parsing restricts hosts and valid IDs',()=>{
+ const id='abcdefghijk';for(const url of ['https://www.youtube.com/watch?v='+id,'https://youtu.be/'+id,'https://www.youtube.com/shorts/'+id])assert.equal(e.getYouTubeId(url),id);
+ for(const bad of ['https://youtube.com.evil.example/watch?v='+id,'https://youtu.be.evil.example/'+id,'https://youtube.com/watch?v=bad','javascript:alert(1)']) assert.equal(e.getYouTubeId(bad),null);
+});
