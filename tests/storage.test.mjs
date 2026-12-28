@@ -46,3 +46,16 @@ test('YouTube parsing restricts hosts and valid IDs',()=>{
  const id='abcdefghijk';for(const url of ['https://www.youtube.com/watch?v='+id,'https://youtu.be/'+id,'https://www.youtube.com/shorts/'+id])assert.equal(e.getYouTubeId(url),id);
  for(const bad of ['https://youtube.com.evil.example/watch?v='+id,'https://youtu.be.evil.example/'+id,'https://youtube.com/watch?v=bad','javascript:alert(1)']) assert.equal(e.getYouTubeId(bad),null);
 });
+test('v0.3 pedagogical fields survive validation and round-trip',()=>{
+ const d=s.createDeck('Teaching');
+ d.slides=[{id:'r',type:'reveal',title:'Clues',revealSteps:'First\nSecond',imageUrl:'https://example.com/graph.png',imageAlt:'Graph',theme:'science',layout:'split'},{id:'t',type:'timer',title:'Think',durationSeconds:45},{id:'i',type:'image',title:'Image',imageUrl:'data:image/png;base64,AAAA'}];
+ const restored=s.importDeck({deck:d});assert.equal(restored.slides[0].revealSteps,'First\nSecond');assert.equal(restored.slides[0].layout,'split');assert.equal(restored.slides[0].theme,'science');assert.equal(restored.slides[1].durationSeconds,45);assert.equal(restored.slides[2].imageUrl,d.slides[2].imageUrl);
+});
+test('image sources reject SVG, mixed protocols and oversized data',()=>{
+ assert.equal(s.safeImageSource('https://example.com/image.png'),'https://example.com/image.png');
+ for(const v of ['data:image/svg+xml;base64,AAAA','javascript:alert(1)','http://example.com/a.png','data:image/png;base64,'+'A'.repeat(720001)])assert.equal(s.safeImageSource(v),undefined);
+});
+test('reveal steps and timer limits are bounded',()=>{
+ assert.deepEqual(s.revealSteps('  First  \r\n\nSecond  '),['First','Second']);assert.equal(s.revealSteps(Array(30).fill('x').join('\n')).length,20);
+ assert.equal(s.durationSeconds(-10),5);assert.equal(s.durationSeconds(9999),3600);assert.equal(s.durationSeconds(NaN),60);assert.equal(s.formatTimer(61.1),'1:02');assert.equal(s.formatTimer(0),'0:00');
+});

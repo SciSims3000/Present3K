@@ -2,7 +2,17 @@
 
 Interactive lesson and presentation platform.
 
-## v0.2.0 — lesson editor
+## v0.3.0 — teaching tools and lesson editor
+
+- Slow reveal slides (up to 20 text steps, optional progressively revealed image).
+- Image slides with HTTPS links or local raster uploads up to 500 KB, alt text and captions.
+- Thinking timer slides (5 seconds to 60 minutes; start, pause, resume and reset).
+- Light, dark and science themes; standard, centred and split image layout.
+- Compact independently scrolling desktop editor, visual slide markers and drag-to-reorder.
+- Presenter blackout (B), fullscreen (F), Space to reveal, and navigation by arrow keys.
+- Existing v0.2 lessons migrate in place. Image files are stored within local deck JSON; storage limits apply. Export backups regularly.
+
+### Existing lesson capabilities
 
 - Create, rename, switch between, duplicate and delete local lessons.
 - Add, edit, reorder, duplicate and delete slides; a lesson always has at least one slide.

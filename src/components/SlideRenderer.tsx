@@ -1,6 +1,7 @@
 import type { ResponseNote, Slide } from '../types';
 import { getYouTubeEmbedUrl } from '../lib/embed';
 import { safeWebUrl } from '../lib/storage';
+import { SlideImage, RevealSlide, TimerSlide } from './PedagogySlides';
 
 interface Props {
   slide: Slide;
@@ -9,7 +10,10 @@ interface Props {
 }
 
 export function SlideRenderer({ slide, notes, presenter = false }: Props) {
-  const frameClass = presenter ? 'slide-frame presenter-frame' : 'slide-frame';
+  const frameClass = 'slide-frame '+(presenter?'presenter-frame ':'')+'theme-'+(slide.theme||'light')+' layout-'+(slide.layout||'standard');
+  if(slide.type==='reveal')return <RevealSlide key={slide.id} slide={slide} presenter={presenter} frameClass={frameClass}/>;
+  if(slide.type==='timer')return <TimerSlide key={slide.id} slide={slide} frameClass={frameClass}/>;
+  if(slide.type==='image')return <section className={frameClass+' image-frame'}><header><span className='eyebrow'>Image</span><h1>{slide.title}</h1></header><div className='image-stage'><SlideImage slide={slide}/>{slide.body&&<p className='slide-body'>{slide.body}</p>}</div></section>;
 
   if (slide.type === 'youtube') {
     const embedUrl = slide.url ? getYouTubeEmbedUrl(slide.url) : null;

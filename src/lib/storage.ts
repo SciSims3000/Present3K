@@ -2,7 +2,7 @@ import type { Deck, ResponseNote, Session, Slide, SlideType } from '../types';
 
 const KEY = 'present3000.library.v2';
 const KEYS = { deck: 'present3000.deck', session: 'present3000.session', notes: 'present3000.notes' };
-export const slideTypes = ['title','content','youtube','webpage','discussion','summary'] as const;
+export const slideTypes = ['title','content','youtube','webpage','discussion','summary','image','reveal','timer'] as const;
 const allowed = new Set<string>([...slideTypes,'poll']);
 export type Workspace = { deck: Deck; session: Session; notes: ResponseNote[] };
 export type Library = { workspaces: Workspace[]; activeId: string };
@@ -12,6 +12,14 @@ export function safeWebUrl(v: string | undefined): string | undefined {
   if (!v) return undefined;
   try { const u = new URL(v); return u.protocol === 'https:' && !u.username && !u.password ? u.href : undefined; } catch { return undefined; }
 }
+export function safeImageSource(v: string | undefined): string | undefined {
+  if (!v) return undefined;
+  if (v.length <= 720000 && /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)) return v;
+  return safeWebUrl(v);
+}
+export function revealSteps(value: string | undefined): string[] { return (value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,20); }
+export function durationSeconds(value: unknown): number { return typeof value==='number' && Number.isFinite(value) ? Math.max(5,Math.min(3600,Math.round(value))) : 60; }
+export function formatTimer(seconds: number): string { const s=Math.max(0,Math.ceil(seconds)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
 export function validateDeck(input: unknown): Deck {
   if (!object(input) || typeof input.title !== 'string' || !input.title.trim() || !Array.isArray(input.slides) || input.slides.length < 1 || input.slides.length > 200) throw new Error('A deck needs a title and 1–200 slides.');
   const ids = new Set<string>();
@@ -20,9 +28,9 @@ export function validateDeck(input: unknown): Deck {
     let id = string(s.id,128) || crypto.randomUUID();
     if (ids.has(id)) id = crypto.randomUUID();
     ids.add(id);
-    return { id, type:s.type as SlideType, title:string(s.title,180), body:string(s.body,5000), prompt:string(s.prompt,1500), url:safeWebUrl(string(s.url,4000)), identityMode:s.identityMode === 'named' || s.identityMode === 'optional' ? s.identityMode : 'anonymous', submissionsOpen:s.submissionsOpen !== false };
+    return { id, type:s.type as SlideType, title:string(s.title,180), body:string(s.body,5000), prompt:string(s.prompt,1500), url:safeWebUrl(string(s.url,4000)), identityMode:s.identityMode === 'named' || s.identityMode === 'optional' ? s.identityMode : 'anonymous', submissionsOpen:s.submissionsOpen !== false, imageUrl:safeImageSource(string(s.imageUrl,720000)), imageAlt:string(s.imageAlt,300), revealSteps:string(s.revealSteps,10000), durationSeconds:durationSeconds(s.durationSeconds), layout:s.layout==='centred'||s.layout==='split'?s.layout:'standard',theme:s.theme==='dark'||s.theme==='science'?s.theme:'light' };
   });
-  return { id:string(input.id,128) || crypto.randomUUID(), title:string(input.title,180).trim(), description:string(input.description,2000), version:'0.2.0', updatedAt:string(input.updatedAt,80) || new Date().toISOString(), slides };
+  return { id:string(input.id,128) || crypto.randomUUID(), title:string(input.title,180).trim(), description:string(input.description,2000), version:'0.3.0', updatedAt:string(input.updatedAt,80) || new Date().toISOString(), slides };
 }
 export function newWorkspace(deck: Deck): Workspace {
   return { deck, session:{ id:crypto.randomUUID(), deckId:deck.id, roomCode:'LOCAL', facilitatorKey:'', currentSlideIndex:0,status:'draft',participantCount:0 }, notes:[] };
@@ -61,10 +69,10 @@ export function loadLibrary(fallback: Workspace): Library {
 }
 export function saveLibrary(library: Library): void { localStorage.setItem(KEY,JSON.stringify(library)); }
 export function createDeck(title='Untitled lesson'): Deck {
-  return {id:crypto.randomUUID(),title,description:'',version:'0.2.0',updatedAt:new Date().toISOString(),slides:[{id:crypto.randomUUID(),type:'title',title,body:''}]};
+  return {id:crypto.randomUUID(),title,description:'',version:'0.3.0',updatedAt:new Date().toISOString(),slides:[{id:crypto.randomUUID(),type:'title',title,body:''}]};
 }
 export function copyDeck(deck: Deck, title=deck.title+' (copy)'): Deck {
-  return {...deck,id:crypto.randomUUID(),title,updatedAt:new Date().toISOString(),version:'0.2.0',slides:deck.slides.map(s=>({...s,id:crypto.randomUUID()}))};
+  return {...deck,id:crypto.randomUUID(),title,updatedAt:new Date().toISOString(),version:'0.3.0',slides:deck.slides.map(s=>({...s,id:crypto.randomUUID()}))};
 }
 export function importDeck(input: unknown): Deck {
   const deck=validateDeck(object(input) && 'deck' in input ? input.deck : input);

@@ -1,5 +1,7 @@
 export type IdentityMode = 'anonymous' | 'optional' | 'named';
-export type SlideType = 'title' | 'content' | 'youtube' | 'webpage' | 'discussion' | 'poll' | 'summary';
+export type SlideType = 'title' | 'content' | 'youtube' | 'webpage' | 'discussion' | 'poll' | 'summary' | 'image' | 'reveal' | 'timer';
+export type SlideLayout = 'standard' | 'centred' | 'split';
+export type SlideTheme = 'light' | 'dark' | 'science';
 
 export interface Slide {
   id: string;
@@ -10,6 +12,12 @@ export interface Slide {
   prompt?: string;
   identityMode?: IdentityMode;
   submissionsOpen?: boolean;
+  imageUrl?: string;
+  imageAlt?: string;
+  revealSteps?: string;
+  durationSeconds?: number;
+  layout?: SlideLayout;
+  theme?: SlideTheme;
 }
 
 export interface Deck {
