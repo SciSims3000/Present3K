@@ -79,3 +79,15 @@ test('Year 7 demo contains editable teaching sequence and independent copies',as
  const restored=s.loadLibrary(original);assert.equal(restored.workspaces.length,2);assert.equal(restored.workspaces[0].deck.title,'Existing lesson');assert.equal(restored.activeId,w.deck.id);
  assert.equal(s.importDeck({deck:a}).slides.length,13);
 });
+
+test('live config permits only Supabase projects and public credentials',async()=>{
+ const live=await load('../src/lib/live.ts');
+ assert.equal(live.parseLiveConfig({url:'',publishableKey:''}),null);
+ assert.equal(live.parseLiveConfig({url:'https://example.com',publishableKey:'sb_publishable_abcdefghijklmnopqrstuvwxyz'}),null);
+ assert.equal(live.parseLiveConfig({url:'https://abc.supabase.co',publishableKey:'sb_secret_abcdefghijklmnopqrstuvwxyz'}),null);
+ assert.deepEqual(live.parseLiveConfig({url:'https://abc.supabase.co/',publishableKey:'sb_publishable_abcdefghijklmnopqrstuvwxyz'}),{url:'https://abc.supabase.co',publishableKey:'sb_publishable_abcdefghijklmnopqrstuvwxyz'});
+ const jwt='eyJhbGciOiJIUzI1NiJ9.'+Buffer.from(JSON.stringify({role:'service_role'})).toString('base64url')+'.sig';
+ assert.equal(live.parseLiveConfig({url:'https://abc.supabase.co',publishableKey:jwt}),null);
+ assert.equal(live.normaliseRoomCode('a1b2 c3d4e5'),'A1B2C3D4E5');
+ assert.equal(live.validRoomCode('A1B2C3D4E5'),true);assert.equal(live.validRoomCode('invalid'),false);
+});

@@ -2,6 +2,17 @@
 
 Interactive lesson and presentation platform.
 
+## v0.4.0 — live classroom pilot (not yet connected)
+
+The lesson editor now includes **Live classroom** and **Join room**. They are safely disabled until a dedicated Supabase project is configured. The pilot uses teacher email/password authentication, a facilitator allowlist, room codes, three-second polling, a read-only current-slide projection for students, and initially hidden responses with teacher moderation. Teachers may export all session responses. Rooms expire after six hours; 80 participants and 500 responses per room, with a maximum of three responses per participant per slide. Reloading a student tab requires rejoining (and can consume another participant slot); teacher sign-in is memory-only, and an existing room can be resumed with its code. Teacher timer and reveal controls remain on the teacher screen only.
+
+Setup (dedicated test project; no real student data):
+1. Run `supabase/live-v04.sql` in the Supabase SQL editor, not the historical schema.
+2. Create a test facilitator in Authentication, disable public registration, and insert the user's UUID into the private facilitator allowlist as described in the SQL.
+3. Populate `public/live-config.json` with the project's HTTPS URL and **public publishable/anon** key (never a service-role or secret key).
+4. Deploy and test using two separate devices with synthetic responses, including anonymous/required-name modes, slide navigation, stale submission, room ownership, hidden responses, expiry and end-session behaviour.
+5. Before real use, verify database permissions, rate limiting, retention/deletion policy, accessibility and the school network. No real student information should be collected in this pilot.
+
 ## v0.3.1 — Year 7 demonstration lesson
 
 Choose **+ Year 7 demo** to add an independent, editable copy of **Year 7.1 — What causes Moon phases?** to My lessons. Existing lessons and responses are retained. Each click creates a separate copy; export the lesson to share it.

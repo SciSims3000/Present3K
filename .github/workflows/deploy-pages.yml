@@ -15,6 +15,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  live-sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test-password
+          POSTGRES_DB: present3k_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test live room database and access boundaries
+        env:
+          PGPASSWORD: test-password
+        run: |
+          psql -h localhost -U postgres -d present3k_test -v ON_ERROR_STOP=1 -f tests/sql/bootstrap.sql -f supabase/live-v04.sql -f tests/sql/live.sql
   build:
     runs-on: ubuntu-latest
     steps:
@@ -48,7 +70,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
+    needs: [build, live-sql]
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

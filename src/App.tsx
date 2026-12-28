@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import type { ChangeEvent, DragEvent } from 'react';
 import { ParticipantPanel } from './components/ParticipantPanel';
 import { SlideRenderer } from './components/SlideRenderer';
+import { LiveClassroom } from './components/LiveClassroom';
 import { LessonEditor } from './components/LessonEditor';
 import { sampleDeck, sampleNotes, sampleSession } from './lib/sampleData';
 import { moonPhasesDeck } from './lib/lessonTemplates';
@@ -12,7 +13,7 @@ import './styles.css';
 
 export default function App() {
   const [library,setLibrary]=useState(()=>loadLibrary({deck:sampleDeck,session:sampleSession,notes:sampleNotes}));
-  const [mode,setMode]=useState<'console'|'presenter'>('console');
+  const [mode,setMode]=useState<'console'|'presenter'|'live'>('console');
   const [blackout,setBlackout]=useState(false);
   const [dragId,setDragId]=useState<string|null>(null);
   const [panel,setPanel]=useState<'edit'|'preview'>('edit');
@@ -69,6 +70,7 @@ export default function App() {
     update(w=>({...w,notes:[...w.notes,{id:crypto.randomUUID(),sessionId:w.session.id,slideId:slide.id,content,displayName:identityMode==='anonymous'?null:displayName,isAnonymous:identityMode==='anonymous'||!displayName,pinned:false,hidden:false,createdAt:new Date().toISOString()}]}));
   };
   const exportName=(deck.title.trim()||'lesson').replace(/[^a-zA-Z0-9 _-]/g,'').replace(/\s+/g,'-').slice(0,80)||'lesson';
+  if(mode==='live')return <LiveClassroom deck={deck} onExit={()=>setMode('console')}/>;
   if(mode==='presenter')return <main className="presenter-shell">
     <SlideRenderer key={slide.id} slide={slide} notes={visibleNotes} presenter/>
     {blackout&&<div className="blackout-screen" role="status" aria-label="Blackout enabled"/>}
@@ -76,8 +78,8 @@ export default function App() {
   </main>;
   return <main className="app-shell">
     <header className="topbar">
-      <div><span className="brand-mark">P3K</span><div><h1>Present3K</h1><p>Interactive lessons · v0.3.1</p></div></div>
-      <div className="top-actions"><button onClick={saved}>Save</button><button onClick={()=>downloadJson(exportName+'.present3k.json',{format:'present3k-deck',version:3,deck:{...deck,title:deck.title.trim()||'Untitled lesson'}})}>Export deck</button><button onClick={()=>downloadJson(exportName+'-responses.json',{deck,session,notes})}>Export responses</button><button className="primary" onClick={()=>{setBlackout(false);setMode('presenter');}}>▶ Present</button></div>
+      <div><span className="brand-mark">P3K</span><div><h1>Present3K</h1><p>Interactive lessons · v0.4.0</p></div></div>
+      <div className="top-actions"><button onClick={saved}>Save</button><button onClick={()=>downloadJson(exportName+'.present3k.json',{format:'present3k-deck',version:3,deck:{...deck,title:deck.title.trim()||'Untitled lesson'}})}>Export deck</button><button onClick={()=>downloadJson(exportName+'-responses.json',{deck,session,notes})}>Export responses</button><button onClick={()=>setMode('live')}>Live classroom</button><button onClick={()=>{window.location.href=window.location.pathname+'?join=';}}>Join room</button><button className="primary" onClick={()=>{setBlackout(false);setMode('presenter');}}>▶ Present</button></div>
     </header>
     <section className="session-strip">
       <div className="deck-picker"><label htmlFor="deck">My lessons</label><select id="deck" value={library.activeId} onChange={e=>{setLibrary(l=>({...l,activeId:e.target.value}));setMessage('');}}>{library.workspaces.map(w=><option key={w.deck.id} value={w.deck.id}>{w.deck.title||'Untitled lesson'}</option>)}</select></div>

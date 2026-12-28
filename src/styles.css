@@ -197,3 +197,19 @@ button.danger { color:#fca5a5; }
 .mini-slide img { width:100%;height:19px;object-fit:contain; }
 .reveal-frame:not(.layout-split) .reveal-stage.with-image { flex-direction:column; }
 .presenter-controls { top:10px;right:10px;bottom:auto;left:auto;transform:none; }
+
+.live-shell{max-width:1250px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:16px}
+.live-top,.live-room,.live-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.live-top h1,.live-top p,.live-room p{margin:0}
+.live-card{background:#152237;border:1px solid #334155;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.live-shell>form,.live-student,.live-shell>.live-card:not(.live-room){max-width:700px;width:100%;margin:auto}
+.live-card label,.live-card form{display:flex;flex-direction:column;gap:7px}
+.live-card input,.live-card textarea{width:100%}
+.live-room{flex-direction:row}.room-code{font-size:clamp(1.6rem,4vw,3rem);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.live-teacher-grid{display:grid;grid-template-columns:minmax(0,3fr) minmax(240px,1fr);gap:16px}
+.live-teacher-grid .slide-frame{min-height:450px;margin-top:12px}
+.live-note{border:1px solid #41516b;border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.live-note p{margin:0}.live-note small{color:#94a3b8}
+.live-error{color:#fecaca}.live-body{white-space:pre-line}
+.live-student img{max-width:100%;max-height:400px;object-fit:contain}
+@media(max-width:800px){.live-shell{padding:12px}.live-teacher-grid{grid-template-columns:1fr}.live-card{padding:16px}.live-teacher-grid .slide-frame{min-height:340px}}
